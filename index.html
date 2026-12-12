@@ -428,7 +428,7 @@ function render(){
  const ps=$("#prof .ctry");ps.value=D.me.country||"";
  $("#prof").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const u=(await sb.auth.getUser()).data.user;const r=await sb.from("profiles").update({name:String(f.name).slice(0,80),phone:String(f.phone).slice(0,30),country:f.country}).eq("id",u.id);if(r.error){console.error(r.error.message);alert("تعذر حفظ البيانات. جرّب تاني.");return}boot()};
  if(!D.isAdmin){$("#dadmin").innerHTML="";return}
- const isTest=o=>{const n=String(o.name||"").toLowerCase(),ph=String(o.phone||"").replace(/[^0-9]/g,""),dt=String(o.details||"").toLowerCase();return /test|تست|تجرب/.test(n+" "+dt)||/1277112492$/.test(ph)||/^(ahmed\s*smsm|احمد|سمسم)$/.test(n.trim())};
+ const isTest=o=>{const n=String(o.name||"").toLowerCase(),ph=String(o.phone||"").replace(/[^0-9]/g,""),dt=String(o.details||"").toLowerCase();return /test|تست|تجرب/.test(n+" "+dt)||/^(ahmed\s*smsm|احمد|سمسم)$/.test(n.trim())};
  const A=D.allOrders,C=D.clients,cnt={};const Aok=A.filter(x=>!isTest(x));C.forEach(x=>{const k=x.country||"?";cnt[k]=(cnt[k]||0)+1});
  const rev=Aok.reduce((t,x)=>t+(x.status=="تم التسليم"?parseFloat(String(x.price).replace(/[^0-9.]/g,""))||0:0),0);
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),mx=top.length?top[0][1]:1;
