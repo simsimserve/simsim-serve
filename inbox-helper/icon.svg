@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="SimSim Serve">
+  <rect width="512" height="512" fill="#4d3533"/>
+  <rect x="96" y="120" width="320" height="232" rx="64" fill="#73a89a"/>
+  <polygon points="150,340 150,432 238,340" fill="#73a89a"/>
+  <circle cx="176" cy="236" r="22" fill="#fdfcfb"/>
+  <circle cx="256" cy="236" r="22" fill="#fdfcfb"/>
+  <circle cx="336" cy="236" r="22" fill="#fdfcfb"/>
+</svg>
