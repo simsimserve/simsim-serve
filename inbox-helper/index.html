@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fdfcfb">
 <title>SimSim Serve — أداة مراسلة اللي كلّموا البيدج</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SimSim Serve">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>#installBar[hidden]{display:none!important}</style>
+
 <style>
   :root{
     --ink:#4d3533; --ink2:rgba(77,53,51,.7); --ink3:rgba(77,53,51,.5);
@@ -451,6 +459,55 @@
   window.addEventListener("storage", function(e){ if(e.key === KEY){ state = load(); render(); } });
 
   render();
+})();
+</script>
+<div id="installBar" hidden>
+  <span class="ib-txt">تقدر تسطّب الأداة كتطبيق على الجهاز</span>
+  <button id="installBtn" type="button">تثبيت</button>
+  <button id="installNo" type="button" class="ghost">بعدين</button>
+</div>
+<style>
+#installBar{position:fixed;inset-inline:12px;bottom:12px;z-index:60;display:flex;align-items:center;gap:8px;
+  background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:14px}
+#installBar .ib-txt{flex:1}
+#installBar button{min-height:38px;padding:6px 14px;background:#fff;color:var(--ink);border-color:#fff;font-weight:600}
+#installBar button.ghost{background:transparent;color:#fff;border-color:transparent;text-decoration:underline;font-weight:400}
+</style>
+<script>
+(function(){
+  "use strict";
+  var bar = document.getElementById("installBar");
+  var yes = document.getElementById("installBtn");
+  var no  = document.getElementById("installNo");
+  var deferred = null;
+  var DISMISS = "simsim-install-dismissed";
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferred = e;
+    var seen = false;
+    try{ seen = window.localStorage.getItem(DISMISS) === "1"; }catch(err){}
+    if(!seen) bar.hidden = false;
+  });
+  yes.addEventListener("click", function(){
+    bar.hidden = true;
+    if(deferred){ deferred.prompt(); deferred = null; }
+  });
+  no.addEventListener("click", function(){
+    bar.hidden = true;
+    try{ window.localStorage.setItem(DISMISS, "1"); }catch(err){}
+  });
+  window.addEventListener("appinstalled", function(){ bar.hidden = true; });
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  if(!("serviceWorker" in navigator)) return;
+  var proto = location.protocol;
+  if(proto !== "https:" && proto !== "http:") return;
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function(){});
+  });
 })();
 </script>
 </body>
