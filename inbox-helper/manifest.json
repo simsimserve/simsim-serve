@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "SimSim Serve — أداة مراسلة اللي كلّموا البيدج",
+  "short_name": "SimSim Serve",
+  "description": "تساعدك تبعت رسالة واحدة لكل واحد كلّم البيدج، واحد واحد وبفاصل زمني آمن. النسخ واللصق والإرسال بإيدك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#fdfcfb",
+  "theme_color": "#4d3533",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
