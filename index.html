@@ -250,7 +250,7 @@ section[id]{scroll-margin-top:86px}
     </div>
     <div class="row2">
       <div class="field"><label for="o-phone">رقم الموبايل / واتساب</label><input id="o-phone" name="phone" type="tel" required pattern="[+0-9 ()\-]{6,30}" maxlength="30" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
-      <div class="field"><label for="o-email">الإيميل (اختياري)</label><input id="o-email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="name@example.com"></div>
+      <div class="field"><label for="o-email">الإيميل (إلزامي)</label><input id="o-email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="name@example.com" required></div>
     </div>
     <div class="field"><label for="o-details">تفاصيل الطلب</label><textarea id="o-details" name="details" rows="5" required placeholder="اكتب المطلوب: نوع الملف، عدد الصفحات، وأي ملاحظات."></textarea></div>
     <div class="field"><label for="o-file">ملف مرفق (اختياري، حتى 5 ميجا: PDF، Word، Excel، صورة)</label><input id="o-file" name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.pptx,.png,.jpg,.jpeg,.txt,.zip"><p class="file-hint" hidden>الملف بيترفع تلقائي لو انت مسجل دخول. لو مش مسجل، هنبعتلك رقم واتساب الاستلام بعد ما تبعت الطلب.</p></div>
@@ -285,7 +285,7 @@ section[id]{scroll-margin-top:86px}
     </div>
     <div class="row2">
       <div class="field"><label for="c-phone">رقم الموبايل / واتساب</label><input id="c-phone" name="phone" type="tel" required pattern="[+0-9 ()\-]{6,30}" maxlength="30" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
-      <div class="field"><label for="c-email">الإيميل (اختياري)</label><input id="c-email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="name@example.com"></div>
+      <div class="field"><label for="c-email">الإيميل (إلزامي)</label><input id="c-email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="name@example.com" required></div>
     </div>
     <div class="field"><label for="c-details">وصف الطلب</label><textarea id="c-details" name="details" rows="5" required placeholder="اكتب اللي محتاجه بالتفصيل."></textarea></div>
     <div class="field"><label for="c-file">ملف مرفق (اختياري، حتى 5 ميجا)</label><input id="c-file" name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.pptx,.png,.jpg,.jpeg,.txt,.zip"><p class="file-hint" hidden>الملف بيترفع تلقائي لو انت مسجل دخول. لو مش مسجل، هنبعتلك رقم واتساب الاستلام بعد ما تبعت الطلب.</p></div>
@@ -439,7 +439,20 @@ function render(){
  <h3>العملاء / Clients</h3><div class="tbl"><table><thead><tr><th>الاسم</th><th>الايميل</th><th>الدولة</th><th>الهاتف</th><th>انضم</th><th>آخر دخول</th><th>طلبات</th></tr></thead><tbody>${C.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${esc(x.country)}</td><td>${esc(x.phone)}</td><td>${esc(String(x.created).slice(0,10))}</td><td>${esc(String(x.lastLogin).slice(0,10))}</td><td>${A.filter(o=>o.email==String(x.email).toLowerCase()).length}</td></tr>`).join("")}</tbody></table></div>
  <h3>العملاء حسب الدولة / Clients by country</h3>${top.map(t=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span style="width:140px">${esc(t[0]=="?"?"غير محدد":t[0])}</span><div class="bar" style="width:${Math.round(t[1]/mx*260)+8}px"></div><span>${t[1]}</span></div>`).join("")}`;
  document.querySelectorAll("#dadmin .sv").forEach(b=>b.onclick=async()=>{const r=b.closest("tr");const q=await sb.from("orders").update({status:r.querySelector(".st").value,price:r.querySelector(".pr").value.slice(0,30),note:r.querySelector(".nt").value.slice(0,500)}).eq("id",r.dataset.id);if(q.error){console.error(q.error.message);alert("تعذر تحديث الطلب. جرّب تاني.");return}boot()})}
+
+for(const field of document.querySelectorAll('#o-email, #c-email')){
+  field.addEventListener('input',()=>field.setCustomValidity(''));
+  field.addEventListener('invalid',()=>{
+    field.setCustomValidity(field.validity.valueMissing?'اكتب الإيميل عشان نقدر نرد على طلبك.':'اكتب عنوان إيميل صحيح، زي name@example.com.');
+  });
+}
 async function place(e,form){
+  const emailField=form.querySelector('input[name="email"]');
+  if(emailField){
+    emailField.setCustomValidity('');
+    if(!emailField.reportValidity()){e.preventDefault();return;}
+  }
+
  e.preventDefault();
  const d=Object.fromEntries(new FormData(form));
  if(window.WTW_DEMO){$("#msg").textContent="demo";return}
@@ -460,7 +473,8 @@ async function place(e,form){
   if(file_path){payload.file_path=file_path}
   const r=await sb.from("orders").insert(payload);
   if(r.error){console.error(r.error.message);alert("حصل خطأ وإحنا بنسجل الطلب. جرّب تاني، أو ابعتلنا على الإيميل professormala.official@gmail.com.");return}
-  $("#msg").textContent="رقم طلبك: "+oid+" — احتفظ بالرقم ده. هنرد عليك على الإيميل خلال ساعات العمل بسعر نهائي ومدة تسليم.";
+  $("#msg").textContent="رقم طلبك: "+oid+" — احتفظ بالرقم ده. هنرد على الإيميل اللي كتبته خلال ساعات العمل بالسعر النهائي ومدة التسليم.";
+
   form.reset();if(D)await boot();$("#request").scrollIntoView()
  }finally{btn.disabled=false}}
 $("#orderForm").onsubmit=e=>place(e,e.target);$("#custom").onsubmit=e=>place(e,e.target);
