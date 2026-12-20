@@ -400,8 +400,10 @@ async function loadAll(){
  if(window.WTW_DEMO){return window.WTW_DEMO()}
  const {data:{user}}=await sb.auth.getUser();if(!user)return null;
  const me=(await sb.from("profiles").select("*").eq("id",user.id).single()).data||{};
- const all=(await sb.from("orders").select("*").order("created_at",{ascending:false})).data||[];
- all.forEach(o=>{o.created=o.created_at});const mine=all.filter(o=>o.user_id==user.id);
+ // server-side filtering: a client can only ever read its own rows (RLS), the admin path goes through the protected admin_orders() function
+ const mine=(await sb.from("orders").select("*").eq("user_id",user.id).order("created_at",{ascending:false})).data||[];
+ mine.forEach(o=>{o.created=o.created_at});
+ let all=mine;if(me.is_admin){const ar=await sb.rpc("admin_orders");if(ar.error){console.error(ar.error.message)}else{all=ar.data||[]}}
  const r={isAdmin:!!me.is_admin,statuses:STAT,me:{email:user.email,name:me.name||"",country:me.country||"",phone:me.phone||""},orders:mine};
  if(me.is_admin){r.clients=(await sb.from("profiles").select("*")).data||[];r.clients.forEach(c=>{c.created=c.created_at;c.lastLogin="-"});const em={};r.clients.forEach(c=>em[c.id]=c.email);all.forEach(o=>{o.email=String(o.email||em[o.user_id]||"").toLowerCase()});r.allOrders=all.slice().reverse();all.forEach(o=>{if(o.file_path&&/^https?:/.test(o.file_path))o.fileUrl=o.file_path});const fp=all.filter(o=>o.file_path&&!/^https?:/.test(o.file_path)).map(o=>o.file_path);if(fp.length){const su=await sb.storage.from("order-files").createSignedUrls(fp,3600);(su.data||[]).forEach(u=>{if(u.signedUrl)all.forEach(o=>{if(o.file_path===u.path)o.fileUrl=u.signedUrl})})}}
  return r}
