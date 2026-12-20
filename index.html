@@ -403,7 +403,7 @@ async function loadAll(){
  const all=(await sb.from("orders").select("*").order("created_at",{ascending:false})).data||[];
  all.forEach(o=>{o.created=o.created_at});const mine=all.filter(o=>o.user_id==user.id);
  const r={isAdmin:!!me.is_admin,statuses:STAT,me:{email:user.email,name:me.name||"",country:me.country||"",phone:me.phone||""},orders:mine};
- if(me.is_admin){r.clients=(await sb.from("profiles").select("*")).data||[];r.clients.forEach(c=>{c.created=c.created_at;c.lastLogin="-"});const em={};r.clients.forEach(c=>em[c.id]=c.email);all.forEach(o=>{o.email=String(o.email||em[o.user_id]||"").toLowerCase()});r.allOrders=all.slice().reverse();const fp=all.filter(o=>o.file_path).map(o=>o.file_path);if(fp.length){const su=await sb.storage.from("order-files").createSignedUrls(fp,3600);(su.data||[]).forEach(u=>{if(u.signedUrl)all.forEach(o=>{if(o.file_path===u.path)o.fileUrl=u.signedUrl})})}}
+ if(me.is_admin){r.clients=(await sb.from("profiles").select("*")).data||[];r.clients.forEach(c=>{c.created=c.created_at;c.lastLogin="-"});const em={};r.clients.forEach(c=>em[c.id]=c.email);all.forEach(o=>{o.email=String(o.email||em[o.user_id]||"").toLowerCase()});r.allOrders=all.slice().reverse();all.forEach(o=>{if(o.file_path&&/^https?:/.test(o.file_path))o.fileUrl=o.file_path});const fp=all.filter(o=>o.file_path&&!/^https?:/.test(o.file_path)).map(o=>o.file_path);if(fp.length){const su=await sb.storage.from("order-files").createSignedUrls(fp,3600);(su.data||[]).forEach(u=>{if(u.signedUrl)all.forEach(o=>{if(o.file_path===u.path)o.fileUrl=u.signedUrl})})}}
  return r}
 async function boot(){try{D=await loadAll();if(D)render();else signedOut()}catch(e){signedOut()}}
 function signedOut(){D=null;$("#dash").style.display="none";$("#out").hidden=true;$("#loginbtn").style.display="";$("#who").textContent=""}
@@ -463,9 +463,11 @@ async function place(e,form){
   if(f&&D){const ext=(f.name.split(".").pop()||"").toLowerCase();
    if(!["pdf","doc","docx","xls","xlsx","pptx","png","jpg","jpeg","txt","zip"].includes(ext)){alert("نوع الملف مش مدعوم. المسموح: PDF، Word، Excel، PowerPoint، صورة، TXT، ZIP.");return}
    if(f.size>5*1024*1024){alert("حجم الملف أكبر من 5 ميجا. صغّره أو ابعته على واتساب.");return}
-   const u=(await sb.auth.getUser()).data.user;file_path=u.id+"/"+crypto.randomUUID()+"."+ext;
-   const up=await sb.storage.from("order-files").upload(file_path,f,{contentType:f.type||undefined});
-   if(up.error){console.error(up.error.message);alert("تعذر رفع الملف. جرّب تاني، أو ابعته على الإيميل professormala.official@gmail.com.");return}}
+   const fd=new FormData();fd.append("file",f,f.name||("file."+ext));
+   const up=await fetch("https://reyaptrrovkkxjowlnws.supabase.co/functions/v1/order-file",{method:"POST",headers:{apikey:"sb_publishable_yNILNXbXMnwBA4Cbpe5Xfg_Uza9Oohq",Authorization:"Bearer sb_publishable_yNILNXbXMnwBA4Cbpe5Xfg_Uza9Oohq"},body:fd});
+   const j=await up.json().catch(()=>({}));
+   if(!up.ok||!j.url){console.error(j.error||up.status);alert("تعذر رفع الملف. جرّب تاني، أو ابعته على الإيميل professormala.official@gmail.com.");return}
+   file_path=j.url}
   const oid="WTW-"+new Date().toISOString().slice(2,10).replace(/-/g,"")+"-"+String(Math.floor(Math.random()*90000)+10000);
   const em=String(d.email||"").trim().slice(0,120);
   const payload={id:oid,name:String(d.name||"").slice(0,80),country:String(d.country||"").slice(0,60),phone:String(d.phone||"").trim().slice(0,30),service:String(d.service||"").slice(0,120),details:(String(d.details||"").slice(0,1850)+(em?" | Email: "+em:"")).slice(0,2000)};
